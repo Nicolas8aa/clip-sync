@@ -18,6 +18,7 @@ Options:
   --install-dir DIR Install directory for binaries (default: ~/.local/bin)
   --config-file PATH Config file path (default: ~/.config/clip-sync/host.env)
   --install-service Install and enable systemd --user service
+  --reinstall       Overwrite files and (re)install service
   --force           Overwrite existing files
   --help            Show this help
 USAGE
@@ -35,6 +36,7 @@ GEN_KEY="no"
 COPY_ID="no"
 INSTALL_SERVICE="no"
 FORCE="no"
+REINSTALL="no"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -74,6 +76,10 @@ while [ "$#" -gt 0 ]; do
       INSTALL_SERVICE="yes"
       shift
       ;;
+    --reinstall)
+      REINSTALL="yes"
+      shift
+      ;;
     --force)
       FORCE="yes"
       shift
@@ -89,6 +95,11 @@ while [ "$#" -gt 0 ]; do
       ;;
   esac
  done
+
+if [ "$REINSTALL" = "yes" ]; then
+  FORCE="yes"
+  INSTALL_SERVICE="yes"
+fi
 
 if [ -z "$TARGET" ]; then
   echo "install-host: --target is required." >&2
@@ -149,7 +160,7 @@ else
 CLIP_TARGET="$TARGET"
 CLIP_IDENTITY="$IDENTITY"
 CLIP_INTERVAL="$INTERVAL"
-CLIP_REMOTE_CMD='$REMOTE_CMD'
+CLIP_REMOTE_CMD="$REMOTE_CMD"
 CLIP_HOST_DISPLAY="$HOST_DISPLAY"
 CLIP_XAUTHORITY="$HOST_XAUTHORITY"
 CONFIG
@@ -168,6 +179,7 @@ if [ "$INSTALL_SERVICE" = "yes" ]; then
   cp "$(dirname "$0")/../systemd/clip-sync.service" "$SERVICE_PATH"
 
   systemctl --user daemon-reload
+  systemctl --user reset-failed clip-sync.service >/dev/null 2>&1 || true
   systemctl --user enable --now clip-sync.service
 fi
 

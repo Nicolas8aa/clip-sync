@@ -60,6 +60,14 @@ Send current clipboard once:
 ~/.local/bin/clip-sync send-once
 ```
 
+## Reinstall / Repair (Host)
+
+If the service is failing or you updated the scripts, reinstall everything on the host:
+
+```bash
+./install.sh host --target user@target-ip --reinstall
+```
+
 ## Config Files
 
 Host config: `~/.config/clip-sync/host.env`
