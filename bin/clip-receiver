@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/clip-sync/target.env"
+
+if [ -f "$CONFIG_FILE" ]; then
+  # shellcheck disable=SC1090
+  . "$CONFIG_FILE"
+fi
+
+DISPLAY_VALUE="${CLIP_DISPLAY:-${DISPLAY:-}}"
+if [ -z "$DISPLAY_VALUE" ]; then
+  echo "clip-receiver: DISPLAY not set. Set CLIP_DISPLAY in $CONFIG_FILE or export DISPLAY." >&2
+  exit 1
+fi
+
+if ! command -v xclip >/dev/null 2>&1; then
+  echo "clip-receiver: xclip not found. Install it with: sudo apt install xclip" >&2
+  exit 1
+fi
+
+# Write incoming stdin to the X11 clipboard asynchronously.
+DISPLAY="$DISPLAY_VALUE" xclip -selection clipboard < /dev/stdin &

@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/clip-sync/host.env"
+
+usage() {
+  cat << 'USAGE'
+clip-sync - host clipboard watcher that pushes to a target over SSH
+
+Usage:
+  clip-sync [run]
+  clip-sync send-once
+  clip-sync --help
+
+Config file:
+  ~/.config/clip-sync/host.env
+
+Required config keys:
+  CLIP_TARGET=user@target
+
+Optional config keys:
+  CLIP_IDENTITY=/path/to/ssh_key
+  CLIP_INTERVAL=0.5
+  CLIP_REMOTE_CMD='$HOME/.local/bin/clip-receiver'
+  CLIP_HOST_DISPLAY=:0
+  CLIP_XAUTHORITY=/home/user/.Xauthority
+USAGE
+}
+
+if [ -f "$CONFIG_FILE" ]; then
+  # shellcheck disable=SC1090
+  . "$CONFIG_FILE"
+fi
+
+cmd="${1:-run}"
+case "$cmd" in
+  run|send-once) ;;
+  -h|--help|help) usage; exit 0 ;;
+  *)
+    echo "clip-sync: unknown command: $cmd" >&2
+    usage
+    exit 1
+    ;;
+ esac
+
+if [ -n "${CLIP_HOST_DISPLAY:-}" ]; then
+  export DISPLAY="$CLIP_HOST_DISPLAY"
+fi
+if [ -n "${CLIP_XAUTHORITY:-}" ]; then
+  export XAUTHORITY="$CLIP_XAUTHORITY"
+fi
+
+if ! command -v xclip >/dev/null 2>&1; then
+  echo "clip-sync: xclip not found. Install it with: sudo apt install xclip" >&2
+  exit 1
+fi
+
+if ! command -v ssh >/dev/null 2>&1; then
+  echo "clip-sync: ssh not found. Install openssh-client." >&2
+  exit 1
+fi
+
+if [ -z "${CLIP_TARGET:-}" ]; then
+  echo "clip-sync: CLIP_TARGET is required in $CONFIG_FILE" >&2
+  exit 1
+fi
+
+CLIP_INTERVAL="${CLIP_INTERVAL:-0.5}"
+CLIP_REMOTE_CMD="${CLIP_REMOTE_CMD:-'$HOME/.local/bin/clip-receiver'}"
+
+identity_args=()
+if [ -n "${CLIP_IDENTITY:-}" ]; then
+  identity_args=(-i "$CLIP_IDENTITY")
+fi
+
+send_clip() {
+  local payload="$1"
+  printf '%s' "$payload" | ssh "${identity_args[@]}" "$CLIP_TARGET" "bash -lc $CLIP_REMOTE_CMD"
+}
+
+if [ "$cmd" = "send-once" ]; then
+  current_clip=$(xclip -o -selection clipboard 2>/dev/null || true)
+  send_clip "$current_clip"
+  exit 0
+fi
+
+last_clip=""
+while true; do
+  current_clip=$(xclip -o -selection clipboard 2>/dev/null || true)
+  if [ "$current_clip" != "$last_clip" ]; then
+    send_clip "$current_clip"
+    last_clip="$current_clip"
+  fi
+  sleep "$CLIP_INTERVAL"
+done
