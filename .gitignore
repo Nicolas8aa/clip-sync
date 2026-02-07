@@ -1,0 +1,22 @@
+# OS/editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Env/config
+.env
+.env.*
+
+# Build artifacts
+/dist/
+/build/
+
+# Node/Python (just in case)
+node_modules/
+__pycache__/
+*.pyc
