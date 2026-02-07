@@ -83,6 +83,21 @@ if [ -n "${CLIP_IDENTITY:-}" ]; then
   identity_args=(-i "$CLIP_IDENTITY")
 fi
 
+notify_available="no"
+if command -v notify-send >/dev/null 2>&1; then
+  notify_available="yes"
+fi
+
+notify_start() {
+  [ "$notify_available" = "yes" ] || return 0
+  notify-send -a "clip-sync" -t 5000 "Clipboard sync enabled" "Sharing clipboard to $CLIP_TARGET"
+}
+
+notify_stop() {
+  [ "$notify_available" = "yes" ] || return 0
+  notify-send -a "clip-sync" -t 5000 "Clipboard sync stopped" "Sharing disabled"
+}
+
 send_clip() {
   local payload="$1"
   printf '%s' "$payload" | ssh "${identity_args[@]}" "$CLIP_TARGET" "bash -lc \"$CLIP_REMOTE_CMD\""
@@ -93,6 +108,9 @@ if [ "$cmd" = "send-once" ]; then
   send_clip "$current_clip"
   exit 0
 fi
+
+notify_start
+trap 'notify_stop' EXIT
 
 last_clip=""
 while true; do

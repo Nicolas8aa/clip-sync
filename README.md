@@ -65,6 +65,15 @@ Send current clipboard once:
 ~/.local/bin/clip-sync send-once
 ```
 
+Optional: notifications (host)
+
+If `notify-send` is available, the host shows a notification when sync starts/stops.
+Install it with:
+
+```bash
+sudo apt install libnotify-bin
+```
+
 ## Reinstall / Repair (Host)
 
 If the service is failing or you updated the scripts, reinstall everything on the host:
