@@ -106,6 +106,13 @@ if [ -z "$TARGET" ]; then
   exit 1
 fi
 
+# Normalize remote command so $HOME expands on the target, not the host.
+if [[ "$REMOTE_CMD" == *"\$HOME"* ]]; then
+  if [[ "$REMOTE_CMD" != \'*\' ]]; then
+    REMOTE_CMD="'$REMOTE_CMD'"
+  fi
+fi
+
 if ! command -v xclip >/dev/null 2>&1; then
   echo "install-host: xclip not found. Install it with: sudo apt install xclip" >&2
   exit 1
