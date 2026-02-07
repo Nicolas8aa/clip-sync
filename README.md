@@ -68,7 +68,7 @@ Keys:
 - `CLIP_TARGET` (required): `user@target`
 - `CLIP_IDENTITY`: path to SSH key (leave empty to use default)
 - `CLIP_INTERVAL`: poll interval in seconds (default `0.5`)
-- `CLIP_REMOTE_CMD`: remote command to receive clipboard (default `'$HOME/.local/bin/clip-receiver'`). If you use `$HOME`, keep it quoted so it expands on the target.
+- `CLIP_REMOTE_CMD`: remote command to receive clipboard (default `'$HOME/.local/bin/clip-receiver'`). Keep `$HOME` single-quoted in the config so it expands on the target.
 - `CLIP_HOST_DISPLAY`: optional, set if systemd service lacks DISPLAY
 - `CLIP_XAUTHORITY`: optional, set if systemd service lacks XAUTHORITY
 
