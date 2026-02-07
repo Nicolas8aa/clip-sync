@@ -17,8 +17,8 @@ Options:
   --copy-id         Run ssh-copy-id with the identity to the target
   --install-dir DIR Install directory for binaries (default: ~/.local/bin)
   --config-file PATH Config file path (default: ~/.config/clip-sync/host.env)
-  --install-service Install and enable systemd --user service
-  --reinstall       Overwrite files and (re)install service
+  --install-service Install and enable systemd --user service (optional)
+  --reinstall       Overwrite files (keeps service optional)
   --force           Overwrite existing files
   --help            Show this help
 USAGE
@@ -98,7 +98,6 @@ while [ "$#" -gt 0 ]; do
 
 if [ "$REINSTALL" = "yes" ]; then
   FORCE="yes"
-  INSTALL_SERVICE="yes"
 fi
 
 if [ -z "$TARGET" ]; then

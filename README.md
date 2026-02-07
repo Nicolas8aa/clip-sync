@@ -38,13 +38,18 @@ sudo apt install xclip openssh-client
 Install and connect (replace `user@target-ip`):
 
 ```bash
-./install.sh host --target user@target-ip --gen-key --copy-id --install-service
+./install.sh host --target user@target-ip --gen-key --copy-id
 ```
 
 This creates:
 - `~/.local/bin/clip-sync`
 - `~/.config/clip-sync/host.env`
-- A user systemd service that starts on login
+
+To run as a service (optional):
+
+```bash
+./install.sh host --target user@target-ip --install-service
+```
 
 ## Usage
 
