@@ -70,6 +70,14 @@ if [ -z "${CLIP_REMOTE_CMD:-}" ]; then
   CLIP_REMOTE_CMD='$HOME/.local/bin/clip-receiver'
 fi
 
+# Normalize accidental extra quoting in config.
+if [[ "$CLIP_REMOTE_CMD" == \"*\" ]] && [[ "$CLIP_REMOTE_CMD" == *\" ]]; then
+  CLIP_REMOTE_CMD="${CLIP_REMOTE_CMD:1:${#CLIP_REMOTE_CMD}-2}"
+fi
+if [[ "$CLIP_REMOTE_CMD" == \'*\' ]]; then
+  CLIP_REMOTE_CMD="${CLIP_REMOTE_CMD:1:${#CLIP_REMOTE_CMD}-2}"
+fi
+
 identity_args=()
 if [ -n "${CLIP_IDENTITY:-}" ]; then
   identity_args=(-i "$CLIP_IDENTITY")

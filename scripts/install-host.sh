@@ -105,13 +105,10 @@ if [ -z "$TARGET" ]; then
   usage
   exit 1
 fi
-
-# Normalize remote command so $HOME expands on the target, not the host.
-if [[ "$REMOTE_CMD" == *"\$HOME"* ]]; then
-  if [[ "$REMOTE_CMD" != \'*\' ]]; then
-    REMOTE_CMD="'$REMOTE_CMD'"
-  fi
-fi
+REMOTE_CMD="${REMOTE_CMD%\"}"
+REMOTE_CMD="${REMOTE_CMD#\"}"
+REMOTE_CMD="${REMOTE_CMD%\'}"
+REMOTE_CMD="${REMOTE_CMD#\'}"
 
 if ! command -v xclip >/dev/null 2>&1; then
   echo "install-host: xclip not found. Install it with: sudo apt install xclip" >&2
@@ -161,12 +158,16 @@ chmod +x "$HOST_BIN"
 if [ -e "$CONFIG_FILE" ] && [ "$FORCE" != "yes" ]; then
   echo "install-host: $CONFIG_FILE already exists. Use --force to overwrite." >&2
 else
+  escape_squote() {
+    printf "%s" "$1" | sed "s/'/'\"'\"'/g"
+  }
+  REMOTE_CMD_ESCAPED="$(escape_squote "$REMOTE_CMD")"
   cat << CONFIG > "$CONFIG_FILE"
 # Host clipboard sync config
 CLIP_TARGET="$TARGET"
 CLIP_IDENTITY="$IDENTITY"
 CLIP_INTERVAL="$INTERVAL"
-CLIP_REMOTE_CMD="$REMOTE_CMD"
+CLIP_REMOTE_CMD='$REMOTE_CMD_ESCAPED'
 CLIP_HOST_DISPLAY="$HOST_DISPLAY"
 CLIP_XAUTHORITY="$HOST_XAUTHORITY"
 CONFIG
