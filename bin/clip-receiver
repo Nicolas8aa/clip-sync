@@ -19,5 +19,10 @@ if ! command -v xclip >/dev/null 2>&1; then
   exit 1
 fi
 
-# Write incoming stdin to the X11 clipboard asynchronously.
-DISPLAY="$DISPLAY_VALUE" xclip -selection clipboard < /dev/stdin &
+# Read stdin into a temp file and fully detach xclip from the SSH session.
+tmp_file="$(mktemp)"
+cat > "$tmp_file"
+exec 3<"$tmp_file"
+DISPLAY="$DISPLAY_VALUE" nohup xclip -selection clipboard <&3 >/dev/null 2>&1 &
+exec 3<&-
+rm -f "$tmp_file"
